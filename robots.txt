@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
-Allow: /apply.html
 Allow: /nervous-system-assessment.html
 Allow: /nervous-system-tracker.html
 
