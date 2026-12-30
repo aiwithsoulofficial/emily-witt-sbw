@@ -28,21 +28,28 @@
       btn.disabled = true;
       btn.textContent = 'Sending...';
       status.textContent = '';
+      var slow = setTimeout(function () {
+        status.textContent = 'Still sending. This can take a minute, so please keep this page open.';
+      }, 5000);
+      /* keepalive lets the message finish sending if the visitor leaves the page */
       fetch(ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(data)
+        keepalive: true,
+        headers: { 'Accept': 'application/json' },
+        body: new URLSearchParams(data)
       }).then(function (r) {
         if (!r.ok) throw new Error('send failed');
         return r.json();
       }).then(function (r) {
         if (String(r.success) !== 'true') throw new Error('send failed');
+        clearTimeout(slow);
         status.textContent = form.dataset.thanks;
         btn.textContent = 'Sent';
         form.reset();
         if (window.fbq) fbq('track', 'Lead', { content_name: form.dataset.sbwForm });
         if (window.gtag) gtag('event', 'generate_lead', { form_name: form.dataset.sbwForm });
       }).catch(function () {
+        clearTimeout(slow);
         status.textContent = 'Something went wrong sending that. Please email space.between.wellness@gmail.com instead.';
         btn.disabled = false;
         btn.textContent = label;
